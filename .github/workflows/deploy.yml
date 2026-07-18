@@ -51,14 +51,13 @@ jobs:
           # La key es la PUBLISHABLE (pública por diseño; el RLS protege).
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-          # SIN dominio propio, Pages sirve bajo /<repo>/ → base dinámico.
-          # Al activar el CNAME de abajo, CAMBIA esta línea a DEPLOY_BASE: /
-          DEPLOY_BASE: /${{ github.event.repository.name }}/
+          # Dominio propio (mrcapital.site) → la app vive en la raíz.
+          DEPLOY_BASE: /
 
-      # Dominio propio: descomenta, pon tu dominio y cambia DEPLOY_BASE a '/'
-      # (además configura el DNS: CNAME www → <usuario>.github.io).
-      # - name: CNAME del dominio propio
-      #   run: echo "www.TU-DOMINIO.com" > dist/CNAME
+      # CNAME del dominio propio: GitHub Pages lo necesita en cada artefacto,
+      # o descartaría el dominio en cada deploy.
+      - name: CNAME del dominio propio
+        run: echo "mrcapital.site" > dist/CNAME
 
       - uses: actions/upload-pages-artifact@v3
         with:
