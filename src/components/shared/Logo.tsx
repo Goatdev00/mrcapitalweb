@@ -12,7 +12,7 @@ export function Logo({ className }: { className?: string }) {
     <Link
       to={ROUTES.home}
       className={cn(
-        'inline-flex items-center rounded-sm outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring',
+        'inline-flex shrink-0 items-center rounded-sm outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring',
         className,
       )}
       aria-label={`${APP_NAME} — inicio`}
@@ -20,7 +20,7 @@ export function Logo({ className }: { className?: string }) {
       <img
         src={logoUrl}
         alt={APP_NAME}
-        className="h-6 w-auto sm:h-7"
+        className="h-5 w-auto shrink-0 object-contain sm:h-7"
         width={6534}
         height={798}
         decoding="async"

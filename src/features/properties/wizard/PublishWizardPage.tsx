@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { FormProvider, useForm, type DefaultValues, type FieldErrors } from 'react-hook-form'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, useBlocker, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Loader2, SearchX, X } from 'lucide-react'
 import { toast } from 'sonner'
 import type { z } from 'zod'
@@ -77,12 +77,15 @@ function rowToForm(row: Property): DefaultValues<WizardFormValues> {
     locality: toLocalidad(row.locality),
     neighborhood: row.neighborhood,
     addressPrivate: row.address_private,
+    unitDetails: row.unit_details ?? '',
+    contactPhone: row.contact_phone ?? '',
     lat: row.lat,
     lng: row.lng,
     priceCop: row.price_cop,
     depositCop: row.deposit_cop,
     availableFrom: row.available_from,
     servicesIncluded: toStringArray(row.services_included),
+    servicesOther: row.services_other ?? '',
     amenities: toStringArray(row.amenities),
     rules: toStringArray(row.rules),
   }
@@ -121,12 +124,15 @@ export default function PublishWizardPage() {
       description: '',
       neighborhood: '',
       addressPrivate: '',
+      unitDetails: '',
+      contactPhone: '',
       lat: Number.NaN,
       lng: Number.NaN,
       priceCop: Number.NaN,
       depositCop: null,
       availableFrom: todayIso(),
       servicesIncluded: [],
+      servicesOther: '',
       amenities: [],
       rules: [],
     },
@@ -142,6 +148,20 @@ export default function PublishWizardPage() {
       setOriginalStatus(loadedProperty.status)
     }
   }, [loadedProperty, form])
+
+  // Botón "atrás" del navegador: en vez de salir del wizard (perdiendo el avance),
+  // retrocede un paso. En el paso 0 sí permite salir. Solo intercepta POP
+  // (atrás/adelante del navegador); las navegaciones programáticas son PUSH/REPLACE.
+  const blocker = useBlocker(({ historyAction }) => historyAction === 'POP')
+  useEffect(() => {
+    if (blocker.state !== 'blocked') return
+    if (step > 0) {
+      setStep((s) => s - 1)
+      blocker.reset()
+    } else {
+      blocker.proceed()
+    }
+  }, [blocker, step])
 
   const isSaving = createDraft.isPending || update.isPending || setStatus.isPending
   const wasActive = originalStatus === 'active'
@@ -222,17 +242,28 @@ export default function PublishWizardPage() {
   const publish = form.handleSubmit(async (values) => {
     if (!propertyId) return
     if (photoManager.photos.length === 0) {
-      toast.error('Sube al menos una foto para publicar')
+      toast.error('Sube al menos una foto para enviar a revisión')
       setStep(PHOTOS_STEP)
       return
     }
     try {
       await update.mutateAsync({ id: propertyId, input: values })
-      await setStatus.mutateAsync({ id: propertyId, status: 'active' })
-      toast.success(wasActive ? 'Cambios guardados' : '¡Tu inmueble ya está publicado!')
+      if (wasActive) {
+        // Edición de un inmueble ya publicado: se mantiene 'active', no vuelve a revisión
+        toast.success('Cambios guardados')
+      } else {
+        await setStatus.mutateAsync({ id: propertyId, status: 'in_review' })
+        toast.success(
+          '¡Listo! Tu publicación quedó en revisión. Te avisaremos cuando el equipo la apruebe.',
+        )
+      }
       navigate(ROUTES.landlord.properties)
     } catch {
-      toast.error('No se pudo publicar el inmueble. Intenta de nuevo.')
+      toast.error(
+        wasActive
+          ? 'No se pudieron guardar los cambios. Intenta de nuevo.'
+          : 'No se pudo enviar la publicación a revisión. Intenta de nuevo.',
+      )
     }
   }, onInvalid)
 
@@ -358,7 +389,7 @@ export default function PublishWizardPage() {
             ) : null}
             <Button type="button" onClick={() => void publish()} disabled={isSaving}>
               {isSaving ? <Loader2 className="animate-spin" aria-hidden /> : null}
-              {wasActive ? 'Guardar cambios' : 'Publicar'}
+              {wasActive ? 'Guardar cambios' : 'Enviar a revisión'}
             </Button>
           </div>
         )}

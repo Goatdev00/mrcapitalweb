@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { GraduationCap, Handshake, MapPin, MessageSquareLock, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ROUTES } from '@/config/constants'
-import coupleKeys from '@/assets/couple-keys.webp'
+import heroImage from '@/assets/hero.webp'
 import coupleHallway from '@/assets/couple-hallway.webp'
 import coupleSelfie from '@/assets/couple-selfie.webp'
 import coupleBoxes from '@/assets/couple-boxes.webp'
@@ -87,10 +87,10 @@ export default function LandingPage() {
             <div className="relative">
               <div className="overflow-hidden rounded-[2rem] shadow-2xl ring-1 ring-gold/30">
                 <img
-                  src={coupleKeys}
-                  alt="Pareja de estudiantes con las llaves de su nuevo hogar"
-                  width={1500}
-                  height={1000}
+                  src={heroImage}
+                  alt="Pareja de estudiantes felices con las llaves de su nuevo hogar"
+                  width={1600}
+                  height={900}
                   className="aspect-[5/4] w-[26rem] object-cover"
                 />
               </div>

@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { LogOut, Search, User } from 'lucide-react'
+import { LogOut, Search, ShieldCheck, User } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Logo } from '@/components/shared/Logo'
 import { ROLE_LABELS, ROUTES } from '@/config/constants'
+import { useIsAdmin } from '@/features/admin/hooks'
 import { signOut } from '@/features/auth/api'
 import { useAuth } from '@/features/auth/auth-context'
 import { useProfile } from '@/features/auth/useProfile'
@@ -38,6 +39,7 @@ const desktopLinkClass = ({ isActive }: { isActive: boolean }) =>
 export function Navbar() {
   const { session } = useAuth()
   const profileQuery = useProfile()
+  const isAdmin = useIsAdmin()
   const navigate = useNavigate()
 
   const profile = profileQuery.data
@@ -55,14 +57,14 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-gold/20 bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4">
         <Logo />
 
         <nav aria-label="Principal" className="hidden items-center gap-1 md:flex">
           <NavLink to={ROUTES.search} className={desktopLinkClass}>
             <span className="flex items-center gap-1.5">
               <Search className="size-4" aria-hidden />
-              Buscar
+              Buscar arriendos
             </span>
           </NavLink>
           {role === 'student' ? (
@@ -123,6 +125,14 @@ export function Navbar() {
                     Mi panel
                   </Link>
                 </DropdownMenuItem>
+                {isAdmin ? (
+                  <DropdownMenuItem asChild>
+                    <Link to={ROUTES.admin.review}>
+                      <ShieldCheck aria-hidden />
+                      Revisión
+                    </Link>
+                  </DropdownMenuItem>
+                ) : null}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => void handleSignOut()}>
                   <LogOut aria-hidden />
@@ -132,11 +142,13 @@ export function Navbar() {
             </DropdownMenu>
           ) : (
             <>
-              <Button asChild variant="ghost">
+              <Button asChild variant="ghost" size="sm" className="px-2 sm:px-3">
                 <Link to={ROUTES.login}>Ingresar</Link>
               </Button>
-              <Button asChild>
-                <Link to={ROUTES.register}>Publicar inmueble</Link>
+              <Button asChild size="sm" className="px-3">
+                <Link to={ROUTES.register}>
+                  Publicar<span className="hidden sm:inline">&nbsp;inmueble</span>
+                </Link>
               </Button>
             </>
           )}

@@ -13,6 +13,7 @@ import NotFoundPage from '@/pages/NotFoundPage'
 import {
   PanelRedirect,
   RedirectIfAuthed,
+  RequireAdmin,
   RequireAuth,
   RequireOnboarded,
   RequireRole,
@@ -58,6 +59,15 @@ export const router = createBrowserRouter([
       {
         element: <RequireAuth />,
         children: [
+          {
+            element: <RequireAdmin />,
+            children: [
+              {
+                path: ROUTES.admin.review,
+                lazy: lazyPage(() => import('@/features/admin/AdminReviewPage')),
+              },
+            ],
+          },
           {
             element: <RequireOnboarded />,
             children: [

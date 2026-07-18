@@ -5,7 +5,7 @@ import { circlePolygon } from '@/lib/geo'
 
 /** Espejo hex de --primary (verde bosque): MapLibre no resuelve variables CSS */
 const ZONE_COLOR = '#16483A'
-const ZONE_RADIUS_METERS = 400
+const ZONE_RADIUS_METERS = 150
 
 interface ZoneMapProps {
   lat: number
@@ -14,9 +14,9 @@ interface ZoneMapProps {
 }
 
 /**
- * Mapa de zona aproximada del inmueble: un círculo de 400 m alrededor del
- * punto difuminado (lat/lng_approx), sin marcador puntual, para no revelar
- * la dirección exacta.
+ * Mapa de zona aproximada del inmueble: un círculo de 150 m (≈ 2 cuadras en
+ * Bogotá) alrededor del punto difuminado (lat/lng_approx), sin marcador
+ * puntual, para no revelar la dirección exacta.
  */
 export function ZoneMap({ lat, lng, className }: ZoneMapProps) {
   function handleMapReady(map: MapLibreMap) {
@@ -51,8 +51,8 @@ export function ZoneMap({ lat, lng, className }: ZoneMapProps) {
       <p className="mt-3 flex items-start gap-2 text-sm text-muted-foreground">
         <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
         <span>
-          Ubicación aproximada. La dirección exacta se comparte cuando el arrendador acepta un
-          contrato contigo.
+          Ubicación aproximada (a unas 2 cuadras a la redonda). La dirección exacta se comparte
+          cuando el arrendador acepta un contrato contigo.
         </span>
       </p>
     </div>

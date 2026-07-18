@@ -1,4 +1,4 @@
-import type { PropertyType, UserRole } from '@/types/domain'
+import type { PropertyStatus, PropertyType, UserRole } from '@/types/domain'
 
 export const APP_NAME = 'MR CAPITAL'
 
@@ -34,6 +34,14 @@ export const PROPERTY_TYPE_LABELS: Record<PropertyType, string> = {
   apartamento: 'Apartamento',
 }
 
+export const PROPERTY_STATUS_LABELS: Record<PropertyStatus, string> = {
+  draft: 'Borrador',
+  in_review: 'En revisión',
+  active: 'Activo',
+  paused: 'Pausado',
+  rented: 'Arrendado',
+}
+
 export const ROLE_LABELS: Record<UserRole, string> = {
   student: 'Estudiante',
   landlord: 'Arrendador',
@@ -65,7 +73,11 @@ export const SERVICES = [
   { value: 'internet', label: 'Internet' },
   { value: 'administracion', label: 'Administración' },
   { value: 'aseo_zonas_comunes', label: 'Aseo de zonas comunes' },
+  { value: 'otros', label: 'Otros' },
 ] as const
+
+/** Valor de SERVICES que habilita el campo de texto libre `services_other` */
+export const SERVICE_OTHER_VALUE = 'otros'
 
 /** Los `value` se guardan en properties.rules (jsonb) */
 export const HOUSE_RULES = [
@@ -113,6 +125,9 @@ export const ROUTES = {
     chats: '/arrendador/chats',
     chatThread: (conversationId = ':conversationId') => `/arrendador/chats/${conversationId}`,
     contracts: '/arrendador/contratos',
+  },
+  admin: {
+    review: '/admin/revision',
   },
 } as const
 

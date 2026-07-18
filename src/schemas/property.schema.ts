@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { LOCALIDADES } from '@/config/constants'
+import { LOCALIDADES, SERVICE_OTHER_VALUE } from '@/config/constants'
 
 /** Espejo de los CHECK de la tabla properties (migración 100) */
 export const PRICE_MIN_COP = 100_000
@@ -51,6 +51,13 @@ export const propertyWizardSchema = z.object({
     .trim()
     .min(5, 'Escribe la dirección completa')
     .max(160, 'Máximo 160 caracteres'),
+  // Privados (solo el equipo de MR CAPITAL y el dueño los ven — nunca públicos)
+  unitDetails: z.string().trim().max(120, 'Máximo 120 caracteres').default(''),
+  contactPhone: z
+    .string()
+    .trim()
+    .min(7, 'Escribe un celular de contacto válido')
+    .max(20, 'Máximo 20 caracteres'),
   lat: z
     .number({ invalid_type_error: 'Marca la ubicación en el mapa' })
     .min(3.7, 'La ubicación debe estar en Bogotá')
@@ -74,19 +81,26 @@ export const propertyWizardSchema = z.object({
     .nullable(),
   availableFrom: dateField,
   servicesIncluded: z.array(z.string()).default([]),
+  // Texto libre para el servicio "Otros" (solo aplica si está seleccionado)
+  servicesOther: z.string().trim().max(120, 'Máximo 120 caracteres').default(''),
 
   // Paso 4 — Reglas y amenities
   amenities: z.array(z.string()).default([]),
   rules: z.array(z.string()).default([]),
 })
+  .refine(
+    (data) =>
+      !data.servicesIncluded.includes(SERVICE_OTHER_VALUE) || data.servicesOther.trim().length >= 2,
+    { path: ['servicesOther'], message: 'Describe qué otro servicio se incluye' },
+  )
 
 export type PropertyWizardInput = z.infer<typeof propertyWizardSchema>
 
 /** Campos que valida cada paso del wizard (form.trigger(fields)) */
 export const WIZARD_STEP_FIELDS: ReadonlyArray<ReadonlyArray<keyof PropertyWizardInput>> = [
   ['title', 'description', 'propertyType'],
-  ['locality', 'neighborhood', 'addressPrivate', 'lat', 'lng'],
-  ['priceCop', 'depositCop', 'availableFrom', 'servicesIncluded'],
+  ['locality', 'neighborhood', 'addressPrivate', 'unitDetails', 'contactPhone', 'lat', 'lng'],
+  ['priceCop', 'depositCop', 'availableFrom', 'servicesIncluded', 'servicesOther'],
   ['amenities', 'rules'],
   [], // Paso 5: fotos (valida por conteo de fotos subidas, no por RHF)
   [], // Paso 6: vista previa

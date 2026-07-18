@@ -3,7 +3,7 @@ import type { z } from 'zod'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { SERVICES } from '@/config/constants'
+import { SERVICES, SERVICE_OTHER_VALUE } from '@/config/constants'
 import { formatCOP } from '@/lib/format'
 import type { propertyWizardSchema } from '@/schemas/property.schema'
 import { CheckboxGroupField } from './StepRules'
@@ -25,6 +25,7 @@ export function StepPricing() {
   const priceCop = form.watch('priceCop')
   const depositCop = form.watch('depositCop')
   const wantsDeposit = depositCop !== null
+  const includesOtherService = (form.watch('servicesIncluded') ?? []).includes(SERVICE_OTHER_VALUE)
 
   return (
     <section className="space-y-6" aria-labelledby="step-pricing-title">
@@ -123,12 +124,32 @@ export function StepPricing() {
         ) : null}
       </div>
 
-      <CheckboxGroupField
-        name="servicesIncluded"
-        legend="Servicios incluidos en el canon"
-        description="Marca los servicios que el estudiante no tendrá que pagar aparte."
-        options={SERVICES}
-      />
+      <div className="space-y-3">
+        <CheckboxGroupField
+          name="servicesIncluded"
+          legend="Servicios incluidos en el canon"
+          description="Marca los servicios que el estudiante no tendrá que pagar aparte."
+          options={SERVICES}
+        />
+
+        {includesOtherService ? (
+          <div className="space-y-2">
+            <Label htmlFor="servicesOther">¿Qué otro servicio se incluye?</Label>
+            <Input
+              id="servicesOther"
+              maxLength={120}
+              placeholder="Ej: Vigilancia privada"
+              aria-invalid={Boolean(errors.servicesOther)}
+              {...form.register('servicesOther')}
+            />
+            {errors.servicesOther ? (
+              <p className="text-sm text-destructive" role="alert">
+                {errors.servicesOther.message}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
     </section>
   )
 }

@@ -1,9 +1,15 @@
 import { useFormContext } from 'react-hook-form'
-import { CalendarDays, MapPin } from 'lucide-react'
+import { CalendarDays, Lock, MapPin } from 'lucide-react'
 import type { z } from 'zod'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
-import { AMENITIES, HOUSE_RULES, PROPERTY_TYPE_LABELS, SERVICES } from '@/config/constants'
+import {
+  AMENITIES,
+  HOUSE_RULES,
+  PROPERTY_TYPE_LABELS,
+  SERVICES,
+  SERVICE_OTHER_VALUE,
+} from '@/config/constants'
 import { formatCOP, formatDateLong } from '@/lib/format'
 import { photoUrl } from '@/lib/storage'
 import type { propertyWizardSchema } from '@/schemas/property.schema'
@@ -36,8 +42,22 @@ export function StepPreview({ photos, wasActive }: StepPreviewProps) {
   const cover = photos[0]
   const propertyType = values.propertyType
 
+  const servicesSelected = values.servicesIncluded ?? []
+  const includesOther = servicesSelected.includes(SERVICE_OTHER_VALUE)
+  const servicesOtherText = (values.servicesOther ?? '').trim()
+  // 'Otros' se muestra con su texto libre; el resto con su etiqueta normal
+  const serviceItems = labelsFrom(
+    SERVICES,
+    servicesSelected.filter((value) => value !== SERVICE_OTHER_VALUE),
+  )
+  if (includesOther) {
+    serviceItems.push(servicesOtherText ? `Otros: ${servicesOtherText}` : 'Otros')
+  }
+
+  const unitDetails = (values.unitDetails ?? '').trim()
+
   const chipGroups = [
-    { title: 'Servicios incluidos', items: labelsFrom(SERVICES, values.servicesIncluded ?? []) },
+    { title: 'Servicios incluidos', items: serviceItems },
     { title: 'Comodidades', items: labelsFrom(AMENITIES, values.amenities ?? []) },
     { title: 'Reglas de la casa', items: labelsFrom(HOUSE_RULES, values.rules ?? []) },
   ]
@@ -133,6 +153,33 @@ export function StepPreview({ photos, wasActive }: StepPreviewProps) {
         </div>
       </article>
 
+      <section
+        className="rounded-xl border border-dashed bg-muted/30 p-4"
+        aria-labelledby="verification-data-title"
+      >
+        <div className="flex items-center gap-2">
+          <Lock className="size-4 text-muted-foreground" aria-hidden />
+          <h4 id="verification-data-title" className="text-sm font-medium">
+            Datos de verificación (privados, no se publican)
+          </h4>
+        </div>
+        <dl className="mt-3 space-y-1 text-sm">
+          {unitDetails ? (
+            <div className="flex flex-wrap gap-x-2">
+              <dt className="text-muted-foreground">Detalles exactos:</dt>
+              <dd>{unitDetails}</dd>
+            </div>
+          ) : null}
+          <div className="flex flex-wrap gap-x-2">
+            <dt className="text-muted-foreground">Celular de contacto:</dt>
+            <dd>{values.contactPhone || '—'}</dd>
+          </div>
+        </dl>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Solo el equipo de MR CAPITAL ve estos datos para verificar la publicación.
+        </p>
+      </section>
+
       <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm" role="note">
         <span className="mr-1" aria-hidden>
           🔒
@@ -144,7 +191,7 @@ export function StepPreview({ photos, wasActive }: StepPreviewProps) {
       <p className="text-sm text-muted-foreground">
         {wasActive
           ? 'Este inmueble ya está publicado: al guardar, los cambios serán visibles de inmediato.'
-          : 'Al publicar, tu inmueble quedará visible para los estudiantes.'}
+          : 'Al enviar a revisión, el equipo de MR CAPITAL revisará tu publicación antes de que sea visible para los estudiantes.'}
       </p>
     </section>
   )

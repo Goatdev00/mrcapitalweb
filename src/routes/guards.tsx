@@ -42,6 +42,15 @@ export function RequireRole({ role }: { role: UserRole }) {
   return <Outlet />
 }
 
+/** Exige que el usuario sea administrador del equipo MR CAPITAL */
+export function RequireAdmin() {
+  const profileQuery = useProfile()
+
+  if (profileQuery.isPending) return <LoadingScreen />
+  if (!profileQuery.data?.is_admin) return <Navigate to={ROUTES.home} replace />
+  return <Outlet />
+}
+
 /** Para /login y /registro: un usuario con sesión no debería verlas */
 export function RedirectIfAuthed() {
   const { session, loading } = useAuth()

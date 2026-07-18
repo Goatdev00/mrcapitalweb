@@ -46,6 +46,7 @@ export interface Database {
           full_name: string
           avatar_url: string | null
           university_id: string | null
+          is_admin: boolean
           created_at: string
           updated_at: string
         }
@@ -55,6 +56,7 @@ export interface Database {
           full_name?: string
           avatar_url?: string | null
           university_id?: string | null
+          is_admin?: boolean
           created_at?: string
           updated_at?: string
         }
@@ -64,6 +66,7 @@ export interface Database {
           full_name?: string
           avatar_url?: string | null
           university_id?: string | null
+          is_admin?: boolean
           created_at?: string
           updated_at?: string
         }
@@ -81,6 +84,10 @@ export interface Database {
           locality: string
           neighborhood: string
           address_private: string
+          unit_details: string | null
+          contact_phone: string | null
+          services_other: string | null
+          review_note: string | null
           lat: number
           lng: number
           amenities: Json
@@ -102,6 +109,10 @@ export interface Database {
           locality: string
           neighborhood: string
           address_private: string
+          unit_details?: string | null
+          contact_phone?: string | null
+          services_other?: string | null
+          review_note?: string | null
           lat: number
           lng: number
           amenities?: Json
@@ -123,6 +134,10 @@ export interface Database {
           locality?: string
           neighborhood?: string
           address_private?: string
+          unit_details?: string | null
+          contact_phone?: string | null
+          services_other?: string | null
+          review_note?: string | null
           lat?: number
           lng?: number
           amenities?: Json
@@ -340,6 +355,10 @@ export interface Database {
         Args: { p_content: string }
         Returns: string[]
       }
+      is_admin: {
+        Args: { p_uid?: string }
+        Returns: boolean
+      }
       conversation_property_cards: {
         Args: { p_conversation_ids: string[] }
         Returns: {
@@ -387,7 +406,7 @@ export interface Database {
     Enums: {
       user_role: 'landlord' | 'student'
       property_type: 'habitacion' | 'apartaestudio' | 'apartamento'
-      property_status: 'draft' | 'active' | 'paused' | 'rented'
+      property_status: 'draft' | 'in_review' | 'active' | 'paused' | 'rented'
       conversation_status: 'active' | 'archived'
       contract_status:
         | 'proposed'

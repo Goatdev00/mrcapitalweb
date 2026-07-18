@@ -94,7 +94,7 @@ export default function SearchPage() {
               aria-controls="panel-filtros"
             >
               <SlidersHorizontal aria-hidden />
-              Filtros
+              Busca cerca a tu universidad
               {activeCount > 0 ? (
                 <Badge className="ml-0.5 px-1.5" aria-label={`${activeCount} filtros activos`}>
                   {activeCount}

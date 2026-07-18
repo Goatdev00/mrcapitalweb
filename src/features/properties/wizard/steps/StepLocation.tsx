@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 import maplibregl, { type Map as MapLibreMap, type Marker } from 'maplibre-gl'
-import { MapPin } from 'lucide-react'
+import { Lock, MapPin } from 'lucide-react'
 import type { z } from 'zod'
 import { BaseMap } from '@/components/map/BaseMap'
 import { Button } from '@/components/ui/button'
@@ -168,6 +168,53 @@ export function StepLocation() {
             {errors.addressPrivate.message}
           </p>
         ) : null}
+      </div>
+
+      <div className="space-y-4 rounded-xl border border-gold/40 bg-gold/5 p-4" role="group">
+        <p className="flex items-start gap-2 text-sm text-muted-foreground">
+          <Lock className="mt-0.5 size-4 shrink-0 text-gold-deep" aria-hidden />
+          <span>
+            Esta información es solo para el equipo de MR CAPITAL para verificar la publicación. No se
+            muestra a los estudiantes.
+          </span>
+        </p>
+
+        <div className="space-y-2">
+          <Label htmlFor="unitDetails">
+            Detalles exactos (# de apartamento, torre, interior…)
+          </Label>
+          <Input
+            id="unitDetails"
+            maxLength={120}
+            placeholder="Ej: Torre 3, apto 502, interior 2"
+            aria-invalid={Boolean(errors.unitDetails)}
+            {...form.register('unitDetails')}
+          />
+          {errors.unitDetails ? (
+            <p className="text-sm text-destructive" role="alert">
+              {errors.unitDetails.message}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="contactPhone">Celular de contacto</Label>
+          <Input
+            id="contactPhone"
+            type="tel"
+            inputMode="numeric"
+            maxLength={20}
+            autoComplete="tel"
+            placeholder="Ej: 300 123 4567"
+            aria-invalid={Boolean(errors.contactPhone)}
+            {...form.register('contactPhone')}
+          />
+          {errors.contactPhone ? (
+            <p className="text-sm text-destructive" role="alert">
+              {errors.contactPhone.message}
+            </p>
+          ) : null}
+        </div>
       </div>
 
       <div className="space-y-2">

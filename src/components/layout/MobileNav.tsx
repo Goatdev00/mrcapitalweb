@@ -11,7 +11,7 @@ interface NavItem {
 }
 
 const STUDENT_ITEMS: NavItem[] = [
-  { to: ROUTES.search, label: 'Buscar', icon: Search },
+  { to: ROUTES.search, label: 'Arriendos', icon: Search },
   { to: ROUTES.student.favorites, label: 'Favoritos', icon: Heart },
   { to: ROUTES.student.chats, label: 'Chats', icon: MessageCircle },
   { to: ROUTES.student.contracts, label: 'Contratos', icon: FileText },

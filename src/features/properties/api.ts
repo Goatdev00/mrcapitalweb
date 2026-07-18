@@ -82,6 +82,7 @@ export async function getMyProperty(id: string): Promise<Property | null> {
 }
 
 function wizardToRow(landlordId: string, input: PropertyWizardInput) {
+  const includesOther = input.servicesIncluded.includes('otros')
   return {
     landlord_id: landlordId,
     title: input.title,
@@ -92,6 +93,9 @@ function wizardToRow(landlordId: string, input: PropertyWizardInput) {
     locality: input.locality,
     neighborhood: input.neighborhood,
     address_private: input.addressPrivate,
+    unit_details: input.unitDetails.trim() || null,
+    contact_phone: input.contactPhone.trim(),
+    services_other: includesOther ? input.servicesOther.trim() || null : null,
     lat: input.lat,
     lng: input.lng,
     amenities: input.amenities,

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
+  AlertCircle,
   Building2,
   KeyRound,
   Loader2,
@@ -10,8 +11,9 @@ import {
   Pencil,
   Play,
   Plus,
+  Send,
   Trash2,
-  Upload,
+  Undo2,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { EmptyState } from '@/components/shared/EmptyState'
@@ -35,7 +37,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
-import { ROUTES } from '@/config/constants'
+import { PROPERTY_STATUS_LABELS, ROUTES } from '@/config/constants'
 import {
   useMyProperties,
   usePhotosByPropertyIds,
@@ -45,14 +47,13 @@ import { formatCOP, formatRelative } from '@/lib/format'
 import { photoUrl } from '@/lib/storage'
 import type { Property, PropertyStatus } from '@/types/domain'
 
-const STATUS_META: Record<
-  PropertyStatus,
-  { label: string; variant: 'default' | 'secondary' | 'outline' }
-> = {
-  draft: { label: 'Borrador', variant: 'secondary' },
-  active: { label: 'Activo', variant: 'default' },
-  paused: { label: 'Pausado', variant: 'outline' },
-  rented: { label: 'Arrendado', variant: 'secondary' },
+/** Variante visual del Badge por estado; las etiquetas salen de PROPERTY_STATUS_LABELS */
+const STATUS_VARIANT: Record<PropertyStatus, 'default' | 'secondary' | 'outline'> = {
+  draft: 'secondary',
+  in_review: 'outline',
+  active: 'default',
+  paused: 'outline',
+  rented: 'secondary',
 }
 
 function PropertyRowSkeleton() {
@@ -92,14 +93,14 @@ export default function LandlordPropertiesPage() {
     }
   }
 
-  function handlePublish(property: Property) {
+  function handleSubmitForReview(property: Property) {
     const photos = photosQuery.data?.[property.id] ?? []
     if (photos.length === 0) {
-      toast.error('Necesitas al menos una foto para publicar')
+      toast.error('Necesitas al menos una foto para enviar a revisión')
       navigate(ROUTES.landlord.editProperty(property.id))
       return
     }
-    void changeStatus(property, 'active', 'Inmueble publicado')
+    void changeStatus(property, 'in_review', 'Inmueble enviado a revisión')
   }
 
   async function confirmDelete() {
@@ -173,7 +174,6 @@ export default function LandlordPropertiesPage() {
         ) : (
           <ul className="space-y-4">
             {properties.map((property) => {
-              const meta = STATUS_META[property.status]
               const coverPath = photosQuery.data?.[property.id]?.[0]?.storage_path
               const isRowPending = pendingId === property.id
               return (
@@ -196,7 +196,9 @@ export default function LandlordPropertiesPage() {
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <Badge variant={meta.variant}>{meta.label}</Badge>
+                        <Badge variant={STATUS_VARIANT[property.status]}>
+                          {PROPERTY_STATUS_LABELS[property.status]}
+                        </Badge>
                         <h2 className="mt-1 truncate font-semibold">{property.title}</h2>
                       </div>
 
@@ -219,10 +221,24 @@ export default function LandlordPropertiesPage() {
                           {property.status === 'draft' ? (
                             <DropdownMenuItem
                               disabled={photosQuery.isPending || photosQuery.isError}
-                              onSelect={() => handlePublish(property)}
+                              onSelect={() => handleSubmitForReview(property)}
                             >
-                              <Upload aria-hidden />
-                              Publicar
+                              <Send aria-hidden />
+                              Enviar a revisión
+                            </DropdownMenuItem>
+                          ) : null}
+                          {property.status === 'in_review' ? (
+                            <DropdownMenuItem
+                              onSelect={() =>
+                                void changeStatus(
+                                  property,
+                                  'draft',
+                                  'Publicación retirada a borrador',
+                                )
+                              }
+                            >
+                              <Undo2 aria-hidden />
+                              Retirar a borrador
                             </DropdownMenuItem>
                           ) : null}
                           {property.status === 'active' ? (
@@ -311,6 +327,15 @@ export default function LandlordPropertiesPage() {
                         {property.neighborhood}, {property.locality}
                       </span>
                     </p>
+                    {property.status === 'draft' && property.review_note ? (
+                      <div className="mt-2 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+                        <AlertCircle className="mt-px size-3.5 shrink-0" aria-hidden />
+                        <span className="min-w-0">
+                          <span className="font-semibold">Motivo de la revisión:</span>{' '}
+                          {property.review_note}
+                        </span>
+                      </div>
+                    ) : null}
                     <p className="mt-auto pt-1 text-xs text-muted-foreground">
                       Actualizado {formatRelative(property.updated_at)}
                     </p>
