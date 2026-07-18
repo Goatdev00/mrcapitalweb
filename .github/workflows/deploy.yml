@@ -1,0 +1,75 @@
+name: Deploy a GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  # false: nunca cancelar un deploy de producción a medias (patrón del
+  # starter oficial de Pages); los runs nuevos esperan/encolan.
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Validar variables del repositorio
+        # Vite inlina las VITE_ en el build: si faltan, el build "pasa" y el
+        # sitio desplegado quedaría en blanco. Fallar aquí, no en producción.
+        run: |
+          test -n "${{ vars.VITE_SUPABASE_URL }}" || { echo "::error::Falta la Variable VITE_SUPABASE_URL (Settings → Secrets and variables → Actions → Variables)"; exit 1; }
+          test -n "${{ vars.VITE_SUPABASE_ANON_KEY }}" || { echo "::error::Falta la Variable VITE_SUPABASE_ANON_KEY"; exit 1; }
+
+      - name: Tests (batería del filtro anti-fuga)
+        run: npm test
+        env:
+          # Con las vars presentes, el test de paridad TS↔SQL vía RPC también
+          # corre en CI (sin ellas se salta solo).
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+
+      - name: Build de producción
+        run: npm run build
+        env:
+          # La key es la PUBLISHABLE (pública por diseño; el RLS protege).
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          # SIN dominio propio, Pages sirve bajo /<repo>/ → base dinámico.
+          # Al activar el CNAME de abajo, CAMBIA esta línea a DEPLOY_BASE: /
+          DEPLOY_BASE: /${{ github.event.repository.name }}/
+
+      # Dominio propio: descomenta, pon tu dominio y cambia DEPLOY_BASE a '/'
+      # (además configura el DNS: CNAME www → <usuario>.github.io).
+      # - name: CNAME del dominio propio
+      #   run: echo "www.TU-DOMINIO.com" > dist/CNAME
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

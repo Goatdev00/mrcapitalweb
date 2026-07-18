@@ -1,0 +1,151 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/playfair-display';
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Identidad MR CAPITAL — LUXURY.
+ * Verde bosque profundo (confianza, patrimonio) como color principal;
+ * dorado #EFB810 del logo como acento premium (foco, filetes, joyería);
+ * crema cálida de fondo (más sofisticado que el blanco puro); serif Playfair
+ * para titulares. El verde principal garantiza contraste AA con texto claro;
+ * el dorado se reserva para acentos, superficies oscuras y detalles.
+ */
+:root {
+  --background: oklch(0.976 0.011 91); /* crema cálida */
+  --foreground: oklch(0.24 0.018 158); /* verde-carbón profundo */
+  --card: oklch(0.995 0.004 91);
+  --card-foreground: oklch(0.24 0.018 158);
+  --popover: oklch(0.995 0.004 91);
+  --popover-foreground: oklch(0.24 0.018 158);
+  --primary: oklch(0.36 0.065 159); /* verde bosque profundo */
+  --primary-foreground: oklch(0.98 0.014 92); /* crema */
+  --secondary: oklch(0.94 0.022 92); /* champán suave */
+  --secondary-foreground: oklch(0.33 0.055 159);
+  --muted: oklch(0.95 0.014 92);
+  --muted-foreground: oklch(0.46 0.02 155);
+  --accent: oklch(0.92 0.058 92); /* dorado pálido */
+  --accent-foreground: oklch(0.33 0.058 150);
+  --destructive: oklch(0.55 0.2 27);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.89 0.02 92);
+  --input: oklch(0.89 0.02 92);
+  --ring: oklch(0.805 0.155 86); /* anillo de foco DORADO */
+  --radius: 0.75rem;
+
+  /* Marca — dorado del logo (#EFB810) y sus variantes */
+  --gold: oklch(0.805 0.155 86);
+  --gold-foreground: oklch(0.26 0.03 158); /* texto verde sobre dorado */
+  --gold-soft: oklch(0.92 0.06 90);
+  --gold-deep: oklch(0.66 0.13 82); /* dorado antiguo para texto sobre claro */
+}
+
+.dark {
+  --background: oklch(0.19 0.02 160); /* verde casi negro */
+  --foreground: oklch(0.95 0.013 92);
+  --card: oklch(0.23 0.026 161);
+  --card-foreground: oklch(0.95 0.013 92);
+  --popover: oklch(0.23 0.026 161);
+  --popover-foreground: oklch(0.95 0.013 92);
+  --primary: oklch(0.66 0.11 160); /* verde luminoso sobre oscuro */
+  --primary-foreground: oklch(0.18 0.02 160);
+  --secondary: oklch(0.3 0.03 160);
+  --secondary-foreground: oklch(0.95 0.013 92);
+  --muted: oklch(0.3 0.025 160);
+  --muted-foreground: oklch(0.73 0.02 92);
+  --accent: oklch(0.34 0.05 150);
+  --accent-foreground: oklch(0.9 0.06 90);
+  --destructive: oklch(0.62 0.2 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.805 0.155 86);
+
+  --gold: oklch(0.82 0.155 86);
+  --gold-foreground: oklch(0.2 0.025 160);
+  --gold-soft: oklch(0.42 0.08 88);
+  --gold-deep: oklch(0.82 0.15 86);
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: 'Playfair Display Variable', ui-serif, Georgia, 'Times New Roman', serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Utilidades de marca: text-gold, bg-gold, border-gold, bg-gold-soft… */
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-gold-soft: var(--gold-soft);
+  --color-gold-deep: var(--gold-deep);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  /* Titulares con serif de alta editorial (aplicar con .font-display) */
+  .font-display {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  /* Filete dorado fino: separador premium */
+  .rule-gold {
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      color-mix(in oklch, var(--gold) 70%, transparent),
+      transparent
+    );
+  }
+
+  /* Texto con degradado dorado (titulares de marca) */
+  .text-gold-gradient {
+    background: linear-gradient(
+      100deg,
+      var(--gold-deep),
+      var(--gold),
+      color-mix(in oklch, var(--gold) 60%, white)
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+}

@@ -1,0 +1,20 @@
+# Dependencias y build
+node_modules/
+dist/
+
+# Variables de entorno (la anon key es pública por diseño, pero los .env
+# locales no se versionan para no acoplar el repo a un proyecto concreto)
+.env
+.env.local
+.env.*.local
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/
+
+# Editor / SO
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.log

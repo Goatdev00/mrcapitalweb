@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /estudiante/
+Disallow: /arrendador/
+Disallow: /onboarding
+Disallow: /mi-panel
+Disallow: /auth/

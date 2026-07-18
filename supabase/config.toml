@@ -1,0 +1,18 @@
+# Configuración mínima del CLI de Supabase (se fusiona con los defaults).
+# Vincular al proyecto remoto: supabase link --project-ref <ref>
+project_id = "mr-capital"
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[auth]
+# URL del sitio en producción (dominio propio) — ajustar cuando esté definido.
+# Añadir también las URLs locales para desarrollo.
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173"]
+
+[auth.external.google]
+enabled = true
+# client_id y secret se configuran en el dashboard (o vía variables de entorno
+# del CLI para desarrollo local). Nunca en el repositorio.
