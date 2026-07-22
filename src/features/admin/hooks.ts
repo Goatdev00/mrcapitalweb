@@ -2,15 +2,40 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useProfile } from '@/features/auth/useProfile'
 import * as api from './api'
+import { getMarketingPlanHtml, getMarketingPlans } from './marketing'
 
 export const adminKeys = {
   review: ['admin', 'review'] as const,
+  marketing: ['admin', 'marketing'] as const,
+  marketingPlan: (key: string) => ['admin', 'marketing', key] as const,
 }
 
 /** ¿El usuario actual es administrador del equipo MR CAPITAL? */
 export function useIsAdmin(): boolean {
   const { data } = useProfile()
   return data?.is_admin ?? false
+}
+
+/** Metadatos de los planes de marketing cargados (uno por mes) para el hub. */
+export function useMarketingPlans() {
+  const isAdmin = useIsAdmin()
+  return useQuery({
+    queryKey: adminKeys.marketing,
+    enabled: isAdmin,
+    queryFn: getMarketingPlans,
+    staleTime: 5 * 60_000,
+  })
+}
+
+/** HTML del plan de un mes concreto (para el visor). */
+export function useMarketingPlan(key: string | undefined) {
+  const isAdmin = useIsAdmin()
+  return useQuery({
+    queryKey: adminKeys.marketingPlan(key ?? ''),
+    enabled: isAdmin && Boolean(key),
+    queryFn: () => getMarketingPlanHtml(key ?? ''),
+    staleTime: Infinity,
+  })
 }
 
 export function useReviewQueue() {

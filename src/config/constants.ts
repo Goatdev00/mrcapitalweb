@@ -129,6 +129,7 @@ export const ROUTES = {
   admin: {
     review: '/admin/revision',
     marketing: '/admin/marketing',
+    marketingPlan: (key = ':planKey') => `/admin/marketing/${key}`,
   },
 } as const
 
