@@ -31,6 +31,11 @@ export function parsePlanKey(key: string): { year: number; month: number } | nul
   return { year, month }
 }
 
+/** (2026, 7) → 'marketing_plan_2026_07' (inverso de parsePlanKey) */
+export function planKeyFor(year: number, month: number): string {
+  return `${MARKETING_KEY_PREFIX}${year}_${String(month).padStart(2, '0')}`
+}
+
 const monthNameFmt = new Intl.DateTimeFormat('es-CO', { month: 'long' })
 
 function capitalize(text: string): string {
@@ -46,6 +51,12 @@ export function formatPlanMonth(year: number, month: number): string {
 export function formatMonthName(year: number, month: number): string {
   return capitalize(monthNameFmt.format(new Date(year, month - 1, 1)))
 }
+
+/** Opciones de mes (1-12) con etiqueta en español, para el selector del panel. */
+export const MONTH_OPTIONS: ReadonlyArray<{ value: number; label: string }> = Array.from(
+  { length: 12 },
+  (_, index) => ({ value: index + 1, label: formatMonthName(2000, index + 1) }),
+)
 
 /**
  * Lista los planes cargados (solo metadatos: clave + fecha de actualización),
@@ -83,4 +94,28 @@ export async function getMarketingPlanHtml(key: string): Promise<string | null> 
     .maybeSingle()
   if (error) throw error
   return data?.html ?? null
+}
+
+/**
+ * Crea o reemplaza el plan de un mes (upsert por clave). Requiere las políticas
+ * de escritura de admin_docs (patch-admin-docs-write.sql); la RLS solo lo
+ * permite a un admin. Devuelve la clave resultante.
+ */
+export async function upsertMarketingPlan(input: {
+  year: number
+  month: number
+  html: string
+}): Promise<string> {
+  const key = planKeyFor(input.year, input.month)
+  const { error } = await supabase
+    .from('admin_docs')
+    .upsert({ key, html: input.html, updated_at: new Date().toISOString() }, { onConflict: 'key' })
+  if (error) throw error
+  return key
+}
+
+/** Elimina el plan de un mes por su clave. */
+export async function deleteMarketingPlan(key: string): Promise<void> {
+  const { error } = await supabase.from('admin_docs').delete().eq('key', key)
+  if (error) throw error
 }

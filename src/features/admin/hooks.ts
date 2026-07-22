@@ -2,7 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useProfile } from '@/features/auth/useProfile'
 import * as api from './api'
-import { getMarketingPlanHtml, getMarketingPlans } from './marketing'
+import {
+  deleteMarketingPlan,
+  getMarketingPlanHtml,
+  getMarketingPlans,
+  planKeyFor,
+  upsertMarketingPlan,
+} from './marketing'
 
 export const adminKeys = {
   review: ['admin', 'review'] as const,
@@ -35,6 +41,37 @@ export function useMarketingPlan(key: string | undefined) {
     enabled: isAdmin && Boolean(key),
     queryFn: () => getMarketingPlanHtml(key ?? ''),
     staleTime: Infinity,
+  })
+}
+
+/** Crea o reemplaza el plan de un mes desde el panel. */
+export function useUpsertMarketingPlan() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { year: number; month: number; html: string }) =>
+      upsertMarketingPlan(input),
+    onSuccess: (_key, variables) => {
+      void queryClient.invalidateQueries({ queryKey: adminKeys.marketing })
+      void queryClient.invalidateQueries({
+        queryKey: adminKeys.marketingPlan(planKeyFor(variables.year, variables.month)),
+      })
+      toast.success('Plan guardado.')
+    },
+    onError: () => toast.error('No se pudo guardar el plan. ¿Corriste el patch de permisos?'),
+  })
+}
+
+/** Elimina el plan de un mes desde el panel. */
+export function useDeleteMarketingPlan() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (key: string) => deleteMarketingPlan(key),
+    onSuccess: (_data, key) => {
+      void queryClient.invalidateQueries({ queryKey: adminKeys.marketing })
+      queryClient.removeQueries({ queryKey: adminKeys.marketingPlan(key) })
+      toast.success('Plan eliminado.')
+    },
+    onError: () => toast.error('No se pudo eliminar el plan.'),
   })
 }
 
