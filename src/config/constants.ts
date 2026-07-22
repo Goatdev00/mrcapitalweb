@@ -128,6 +128,7 @@ export const ROUTES = {
   },
   admin: {
     review: '/admin/revision',
+    marketing: '/admin/marketing',
   },
 } as const
 

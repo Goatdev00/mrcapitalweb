@@ -18,3 +18,10 @@ supabase/.branches/
 .idea/
 .DS_Store
 *.log
+
+# Archivo de trabajo del plan (la app usa la copia en src/features/admin/)
+/MR_CAPITAL_Plan_30_Dias.html
+
+# El plan de marketing NO se versiona (vive en Supabase admin_docs)
+/supabase/patch-marketing.sql
+src/features/admin/marketing-plan.html

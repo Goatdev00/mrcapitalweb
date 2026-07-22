@@ -313,6 +313,24 @@ export interface Database {
         Update: never
         Relationships: []
       }
+      admin_docs: {
+        Row: {
+          key: string
+          html: string
+          updated_at: string
+        }
+        Insert: {
+          key: string
+          html: string
+          updated_at?: string
+        }
+        Update: {
+          key?: string
+          html?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       profiles_public: {

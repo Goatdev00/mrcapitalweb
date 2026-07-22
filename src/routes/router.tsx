@@ -66,6 +66,10 @@ export const router = createBrowserRouter([
                 path: ROUTES.admin.review,
                 lazy: lazyPage(() => import('@/features/admin/AdminReviewPage')),
               },
+              {
+                path: ROUTES.admin.marketing,
+                lazy: lazyPage(() => import('@/features/admin/AdminMarketingPage')),
+              },
             ],
           },
           {

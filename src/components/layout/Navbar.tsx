@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { LogOut, Search, ShieldCheck, User } from 'lucide-react'
+import { LineChart, LogOut, Search, ShieldCheck, User } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -126,12 +126,20 @@ export function Navbar() {
                   </Link>
                 </DropdownMenuItem>
                 {isAdmin ? (
-                  <DropdownMenuItem asChild>
-                    <Link to={ROUTES.admin.review}>
-                      <ShieldCheck aria-hidden />
-                      Revisión
-                    </Link>
-                  </DropdownMenuItem>
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link to={ROUTES.admin.review}>
+                        <ShieldCheck aria-hidden />
+                        Revisión
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to={ROUTES.admin.marketing}>
+                        <LineChart aria-hidden />
+                        Marketing
+                      </Link>
+                    </DropdownMenuItem>
+                  </>
                 ) : null}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => void handleSignOut()}>
